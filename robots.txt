@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://indroneel-roy.github.io/academic-website/sitemap.xml
