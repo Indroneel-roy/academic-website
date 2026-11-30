@@ -1,15 +1,7 @@
 name: Render a CV
+# Turned off: this site links a hand-made PDF (assets/pdf/CV.pdf) instead of a RenderCV PDF.
+# Run it manually from the Actions tab if you ever want a generated PDF.
 on:
-  push:
-    branches:
-      - main
-      - master
-    paths:
-      - "_data/cv.yml"
-      - "assets/rendercv/design.yaml"
-      - "assets/rendercv/locale.yaml"
-      - "assets/rendercv/settings.yaml"
-  workflow_call:
   workflow_dispatch:
 permissions:
   contents: write

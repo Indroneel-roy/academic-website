@@ -1,0 +1,49 @@
+// Site-specific style overrides, loaded last from assets/css/main.scss.
+// Theme (al_folio_core) partials stay gem-owned, so theme updates keep flowing in.
+
+// ---------------------------------------------------------------------------
+// Project cards: uniform image crop, wrapping titles, equal-height cards
+// ---------------------------------------------------------------------------
+.projects {
+  // Space between rows of cards.
+  .row > .col {
+    margin-bottom: 1.5rem;
+  }
+
+  // The card's <a> wrapper is inline by default, so the card's h-100 had
+  // nothing to stretch against; make it fill the column.
+  .col > a {
+    display: block;
+    height: 100%;
+  }
+
+  .card {
+    height: 100%;
+    overflow: hidden;
+
+    figure {
+      margin: 0;
+    }
+
+    // Same 16:10 crop for every thumbnail, whatever its source size.
+    img.card-img-top {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: center;
+    }
+  }
+
+  .card-title {
+    font-size: 1.35rem;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .card-text {
+    margin-bottom: 0;
+  }
+}
