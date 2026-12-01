@@ -136,7 +136,7 @@ bing_site_verification: # out your bing-site-verification ID (Bing Webmaster)
 # -----------------------------------------------------------------------------
 
 blog_name: blog # blog_name will be displayed in your blog page
-blog_description: writing on medical image segmentation and deep learning
+blog_description: # optional subtitle under the blog title; left empty on purpose
 permalink: /blog/:year/:title/
 lsi: false # produce an index for related posts
 
