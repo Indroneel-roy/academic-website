@@ -164,7 +164,7 @@ Once you know the $$\kappa$$ values, you can **undistort** the image and use the
 
 ## What's next
 
-Part 3 is about light instead of geometry: how surfaces reflect light, why cameras need lenses, and what aperture and depth of field do.
+[Part 3]({% post_url 2026-12-03-light-materials-lenses %}) is about light instead of geometry: how surfaces reflect light, why cameras need lenses, and what aperture and depth of field do.
 
 ## Credits and further reading
 
