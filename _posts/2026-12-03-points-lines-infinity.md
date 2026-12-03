@@ -154,7 +154,7 @@ The lecture ends this topic with research from Geiger's own group: [Superquadric
 
 ## What's next
 
-In **Part 1b** we learn to move these shapes: translation, rotation, scaling, affine maps and the homography behind panorama stitching and document-scanner apps.
+In **[Part 1b]({% post_url 2026-12-03-moving-shapes-homography %})** we learn to move these shapes: translation, rotation, scaling, affine maps and the homography behind panorama stitching and document-scanner apps.
 
 ## Credits and further reading
 
