@@ -1,0 +1,256 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Moving Shapes: Transformations and Homography in Computer Vision | Indroneel Roy </title> <meta name="author" content="Indroneel Roy"> <meta name="description" content="Translation, rotation, affine maps and the homography, the one matrix behind panoramas and scanner apps. Part 1b of How a Camera Sees."> <meta name="keywords" content="computer vision, medical image segmentation, deep learning, mamba, transformers, diffusion models"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/academic-website/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.css" integrity="sha256-zTN0r+0OKaIv2xqeNNIYxNk0pWJ6+IqPGc1iDgVzWF0=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/academic-website/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%94%AC&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/academic-website/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://indroneel-roy.github.io/academic-website/blog/2026/moving-shapes-homography/"> <script src="/academic-website/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/academic-website/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/academic-website/"> Indroneel Roy </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/academic-website/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/papers/">papers </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/projects/">projects </a> </li> <li class="nav-item active"> <a class="nav-link" href="/academic-website/blog/">blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/repositories/">repositories </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="row"> <div class="col-sm-3"> <nav id="toc-sidebar" class="sticky-top toc toc-sidebar" aria-label="Table of contents" data-toc-collapse="expanded" data-toc-collapse-depth=""></nav> </div> <div class="col-sm-9"> <div class="post"> <header class="post-header"> <h1 class="post-title">Moving Shapes: Transformations and Homography in Computer Vision</h1> <p class="post-meta"> Created on December 03, 2026 </p> <p class="post-tags"> <a href="/academic-website/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a>   ·   <a href="/academic-website/blog/tag/computer-vision"> <i class="fa-solid fa-hashtag fa-sm"></i> computer-vision</a>   <a href="/academic-website/blog/tag/math"> <i class="fa-solid fa-hashtag fa-sm"></i> math</a>   ·   <a href="/academic-website/blog/category/how-a-camera-sees"> <i class="fa-solid fa-tag fa-sm"></i> how-a-camera-sees</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <h2 id="how-does-your-phone-straighten-a-slanted-photo">How does your phone straighten a slanted photo?</h2> <p>Photograph a page from an angle and a scanner app turns it into a flat, straight page in a second. The math behind that is a single \(3 \times 3\) matrix called a <strong>homography</strong>, and it is the goal of this post.</p> <p>This is <strong>Part 1b</strong> of <em>How a Camera Sees</em>, a series on Andreas Geiger’s Computer Vision course at the University of Tübingen. <a href="/academic-website/blog/2026/points-lines-infinity/">Part 1a</a> introduced homogeneous coordinates: add a 1 to every point, scale does not matter, and a last number of 0 means a point at infinity. Here we use that idea to <strong>move shapes</strong>: slide, rotate, resize, stretch and tilt them, each with one matrix multiplication.</p> <h2 id="five-ways-to-move-a-square">Five ways to move a square</h2> <p>Imagine a square drawn on paper. There are five ways to move it, from the simplest to the most powerful. Each one can do everything the one before it can, plus one new thing:</p> <ul> <li> <strong>Translation:</strong> slide it.</li> <li> <strong>Euclidean:</strong> slide it and turn it.</li> <li> <strong>Similarity:</strong> also make it bigger or smaller.</li> <li> <strong>Affine:</strong> also stretch and slant it, so it becomes a parallelogram.</li> <li> <strong>Projective (homography):</strong> turn it into any 4-sided shape, like a square photographed at an angle.</li> </ul> <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/transformations-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/transformations-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/transformations-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/transformations.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="eager" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">The dashed square is the original. Each step to the right can change more.</figcaption> </figure> <p>You will see the term <strong>DoF (degrees of freedom)</strong>. It just means <em>how many numbers you need to describe the move</em>. Sliding needs 2 (how far right, how far up). The most powerful one, the homography, needs 8.</p> <h2 id="step-1-translation-sliding">Step 1: Translation (sliding)</h2> <p>Sliding a point means adding a shift: \(\mathbf{x}' = \mathbf{x} + \mathbf{t}\). Move the point \((1, 1)\) by 2 to the right and 3 up, and you get \((3, 4)\).</p> <p>Rotating and resizing are matrix multiplications, and we would like sliding to be one too, so that every move works the same way. The extra 1 from Part 1a makes that possible:</p> \[\bar{\mathbf{x}}' = \begin{bmatrix} \mathbf{I} &amp; \mathbf{t} \\ \mathbf{0}^\top &amp; 1 \end{bmatrix} \bar{\mathbf{x}} \qquad\text{e.g.}\qquad \begin{bmatrix} 1 &amp; 0 &amp; 2 \\ 0 &amp; 1 &amp; 3 \\ 0 &amp; 0 &amp; 1 \end{bmatrix} \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 1 + 2 \\ 1 + 3 \\ 1 \end{pmatrix} = \begin{pmatrix} 3 \\ 4 \\ 1 \end{pmatrix}\] <p>The 1 at the bottom of the point multiplies the shift numbers (2 and 3), and that is how they get added on.</p> <p>Now that every move is a matrix:</p> <ul> <li> <strong>Two moves in a row</strong> = multiply their two matrices into one.</li> <li> <strong>Undoing a move</strong> = use the inverse matrix. Here that slides back by \((-2, -3)\).</li> </ul> <h2 id="step-2-euclidean-slide-and-turn-and-similarity-resize">Step 2: Euclidean (slide and turn) and similarity (resize)</h2> <p>Turning a point by an angle \(\theta\) uses the <strong>rotation matrix</strong>:</p> \[\mathbf{R} = \begin{bmatrix} \cos\theta &amp; -\sin\theta \\ \sin\theta &amp; \cos\theta \end{bmatrix} \qquad \bar{\mathbf{x}}' = \begin{bmatrix} \mathbf{R} &amp; \mathbf{t} \\ \mathbf{0}^\top &amp; 1 \end{bmatrix} \bar{\mathbf{x}}\] <p>For a quarter turn (\(90^\circ\)), \(\cos = 0\) and \(\sin = 1\), so \(\mathbf{R}\) turns the point \((1, 0)\) into \((0, 1)\). Then slide it by \((2, 3)\) and it lands at \((2, 4)\). Both steps fit in one matrix:</p> \[\begin{bmatrix} 0 &amp; -1 &amp; 2 \\ 1 &amp; 0 &amp; 3 \\ 0 &amp; 0 &amp; 1 \end{bmatrix} \begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix} = \begin{pmatrix} 2 \\ 4 \\ 1 \end{pmatrix}\] <p>A Euclidean move never changes the size or the shape, only where it is and which way it faces, like sliding a book across a table. The lecture’s conditions \(\mathbf{R}\mathbf{R}^\top = \mathbf{I}\) and \(\det(\mathbf{R}) = 1\) just say: no stretching and no mirroring. It has <strong>3 DoF</strong>: one angle and two shift numbers.</p> <p>A <strong>similarity</strong> adds a zoom number \(s\): \(\mathbf{x}' = s\mathbf{R}\mathbf{x} + \mathbf{t}\). With \(s = 2\) the shape doubles in size, but a square still stays a square. That makes <strong>4 DoF</strong>.</p> <h2 id="step-3-affine-stretch-and-slant">Step 3: Affine (stretch and slant)</h2> <p>Now replace the rotation with <strong>any</strong> \(2 \times 2\) matrix \(\mathbf{A}\): \(\mathbf{x}' = \mathbf{A}\mathbf{x} + \mathbf{t}\). Take a square with corners \((0, 0)\), \((1, 0)\), \((1, 1)\), \((0, 1)\) and this \(\mathbf{A}\):</p> \[\mathbf{A} = \begin{bmatrix} 1 &amp; 0.5 \\ 0 &amp; 1 \end{bmatrix} \qquad\text{which means}\qquad x' = x + 0.5\,y, \quad y' = y\] <p>The bottom corners stay put, while the top corners slide right: \((1, 1)\) moves to \((1.5, 1)\) and \((0, 1)\) to \((0.5, 1)\). The square becomes a <strong>parallelogram</strong>. Its sides are slanted, but opposite sides are <strong>still parallel</strong>.</p> <p>\(\mathbf{A}\) has 4 numbers and the slide has 2, so an affine move has \(4 + 2 =\) <strong>6 DoF</strong>.</p> <h2 id="step-4-projective-the-homography-tilt">Step 4: Projective, the homography (tilt)</h2> <p>In every move so far, the bottom row of the \(3 \times 3\) matrix was \((0, 0, 1)\), so the point’s last number stayed 1. A <strong>homography</strong> \(\tilde{\mathbf{H}}\) lets the bottom row be anything:</p> \[\tilde{\mathbf{x}}' = \tilde{\mathbf{H}} \, \tilde{\mathbf{x}}\] <p>Now the last number changes, so at the end you must <strong>divide by it</strong>, as in Part 1a. Try this \(\tilde{\mathbf{H}}\), where only the bottom row is new:</p> \[\tilde{\mathbf{H}} = \begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 0 &amp; 1 &amp; 0 \\ 0 &amp; 0.5 &amp; 1 \end{bmatrix} \qquad\text{so}\qquad (x, y, 1) \;\rightarrow\; (x, \; y, \; 0.5\,y + 1)\] <p>Apply it to the square, dividing by the last number each time:</p> <ul> <li>\((0, 0)\): last number 1, stays \((0, 0)\)</li> <li>\((1, 0)\): last number 1, stays \((1, 0)\)</li> <li>\((1, 1)\): last number 1.5, becomes \((1/1.5, \; 1/1.5) = (0.67, 0.67)\)</li> <li>\((0, 1)\): last number 1.5, becomes \((0, 0.67)\)</li> </ul> <p>The bottom edge keeps its length, but the top edge <strong>shrinks</strong> to 0.67, and the two sides now <strong>lean towards each other</strong>. That is exactly how a floor tile looks when you photograph it at an angle: the far edge looks smaller. Parallel lines are no longer parallel, but <strong>straight lines stay straight</strong>.</p> <p><strong>Why 8 DoF, not 9?</strong> \(\tilde{\mathbf{H}}\) has 9 numbers, but doubling the whole matrix doubles every result, and after dividing by the last number you get the same point. So one number is not really free: \(9 - 1 =\) <strong>8</strong>.</p> <h2 id="moving-lines-a-surprise">Moving lines: a surprise</h2> <p>Points move with \(\tilde{\mathbf{H}}\). You might expect lines to move with \(\tilde{\mathbf{H}}\) too, but they do not. Lines move with the <strong>inverse transpose</strong>:</p> \[\underbrace{\tilde{\mathbf{x}}' = \tilde{\mathbf{H}} \, \tilde{\mathbf{x}}}_{\text{points}} \qquad\qquad \underbrace{\tilde{\mathbf{l}}' = \tilde{\mathbf{H}}^{-\top} \, \tilde{\mathbf{l}}}_{\text{lines}}\] <p>Why? Remember from Part 1a that a line is really a <strong>rule</strong> that tests points. Let us move everything right by 2 and follow the line \(x = 1\).</p> <ol> <li>A moved point is \(x' = x + 2\), so the original point was \(x = x' - 2\). That is the <strong>undo</strong> of the move.</li> <li>Put the undo into the old rule \(x - 1 = 0\): \((x' - 2) - 1 = 0\), which is \(x' - 3 = 0\).</li> <li>So the line has moved to \(x = 3\). Correct!</li> </ol> <p>To move a rule, you plug in the <em>undo</em> of the move. That undo is the inverse, \(\tilde{\mathbf{H}}^{-1}\). The transpose is only bookkeeping, because a line sits on the left side of the test \(\tilde{\mathbf{l}}^\top \tilde{\mathbf{x}}\). The lecture calls objects like lines <strong>co-vectors</strong> for this reason. The same example with matrices:</p> \[\mathbf{H} = \begin{bmatrix} 1 &amp; 0 &amp; 2 \\ 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \end{bmatrix} \qquad \mathbf{H}^{-\top} = \begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 0 &amp; 1 &amp; 0 \\ -2 &amp; 0 &amp; 1 \end{bmatrix}\] \[\mathbf{H}^{-\top} (1, 0, -1)^\top = (1, 0, -3)^\top \;\rightarrow\; x = 3 \;\; \text{(correct)} \qquad \mathbf{H} (1, 0, -1)^\top = (-1, 0, -1)^\top \;\rightarrow\; x = -1 \;\; \text{(wrong way)}\] <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/covector-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/covector-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/covector-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/covector.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">Moving a line with H sends it the wrong way. The inverse transpose gets it right.</figcaption> </figure> <p>The same rule is used in 3D graphics to move surface normals. Get it wrong on a stretched object, and its lighting looks wrong.</p> <h2 id="the-same-five-moves-in-3d">The same five moves in 3D</h2> <p>In 3D, points get a fourth number and the matrices become \(4 \times 4\). The five moves are the same, they just need more numbers: translation 3, Euclidean 6, similarity 7, affine 12 and projective 15 DoF.</p> <p>The Euclidean one matters most: a camera moving through the world is exactly a 3D rotation plus a slide. We will use that in Part 2.</p> <h2 id="finding-a-homography-from-four-points">Finding a homography from four points</h2> <p>Back to the scanner app. How does it find \(\tilde{\mathbf{H}}\)? In three steps:</p> <ol> <li> <strong>Match points.</strong> Find the same spots in both images, for example the 4 corners of the page in the photo and where they should go on a flat page.</li> <li> <strong>Turn each match into equations.</strong> Since \(\tilde{\mathbf{x}}_i' = \tilde{\mathbf{H}}\tilde{\mathbf{x}}_i\) only holds up to scale, the lecture uses a trick: two vectors that point the same way have a cross product of 0, so \(\tilde{\mathbf{x}}_i' \times \tilde{\mathbf{H}}\tilde{\mathbf{x}}_i = \mathbf{0}\). Each matching pair gives <strong>2 equations</strong> about the 9 unknown numbers of \(\tilde{\mathbf{H}}\).</li> <li> <strong>Solve.</strong> Stack all equations into one matrix \(\mathbf{A}\) and find the vector \(\tilde{\mathbf{h}}\) (the 9 numbers of \(\tilde{\mathbf{H}}\)) that makes \(\mathbf{A}\tilde{\mathbf{h}}\) as close to zero as possible, with length 1. A standard tool called <strong>SVD</strong> gives it: the last column of \(\mathbf{V}\) in \(\mathbf{A} = \mathbf{U}\mathbf{D}\mathbf{V}^\top\).</li> </ol> <p>This recipe is called the <strong>Direct Linear Transform (DLT)</strong>. \(\tilde{\mathbf{H}}\) has 8 DoF and each pair gives 2 equations, so you need <strong>at least 4 matching points</strong>: \(4 \times 2 = 8\).</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/homography-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/homography-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/homography-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/homography.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">Four matching corners are enough to compute the homography that straightens the page.</figcaption> </figure> <p>In practice, one OpenCV call does all of this for you:</p> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="n">cv2</span>
+<span class="kn">import</span> <span class="n">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">src</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">float32</span><span class="p">([[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">80</span><span class="p">],</span> <span class="p">[</span><span class="mi">510</span><span class="p">,</span> <span class="mi">140</span><span class="p">],</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span> <span class="mi">560</span><span class="p">],</span> <span class="p">[</span><span class="mi">90</span><span class="p">,</span> <span class="mi">500</span><span class="p">]])</span>  <span class="c1"># corners in the photo
+</span><span class="n">dst</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="nf">float32</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">400</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">400</span><span class="p">,</span> <span class="mi">550</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">550</span><span class="p">]])</span>         <span class="c1"># where they should go
+</span><span class="n">H</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">cv2</span><span class="p">.</span><span class="nf">findHomography</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">dst</span><span class="p">)</span>
+<span class="n">flat</span> <span class="o">=</span> <span class="n">cv2</span><span class="p">.</span><span class="nf">warpPerspective</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">550</span><span class="p">))</span>
+</code></pre></div></div> <h3 id="where-homographies-are-used">Where homographies are used</h3> <p>A homography works whenever the thing you photograph is <strong>flat</strong> (a page, a wall, a football pitch), or when the camera <strong>only turns</strong> without moving:</p> <ul> <li> <strong>Panoramas:</strong> turn on the spot while taking photos, and homographies line them up into one wide picture.</li> <li> <strong>Scanner apps:</strong> straighten a slanted page.</li> <li> <strong>Sports TV:</strong> draw the offside line onto the pitch.</li> <li> <strong>Augmented reality:</strong> place a picture onto a flat surface in a live video.</li> </ul> <h2 id="key-ideas">Key ideas</h2> <ol> <li> <strong>Every move is a matrix.</strong> Thanks to the extra 1, even a shift is a matrix multiplication, so moves chain by multiplying and undo by inverting.</li> <li> <strong>Five steps of freedom.</strong> Translation (2 DoF), Euclidean (3), similarity (4), affine (6) and projective (8), each keeping less than the one before.</li> <li> <strong>A homography keeps only straight lines.</strong> It is a \(3 \times 3\) matrix with 8 DoF, and you divide by the last number at the end.</li> <li> <strong>Lines move differently.</strong> Points use \(\tilde{\mathbf{H}}\), lines use \(\tilde{\mathbf{H}}^{-\top}\).</li> <li> <strong>Four points are enough.</strong> DLT turns 4 or more matching points into \(\tilde{\mathbf{H}}\) with one SVD.</li> </ol> <h2 id="whats-next">What’s next</h2> <p>Part 2 moves from shapes to cameras: how a pinhole forms an image, perspective versus orthographic projection, and the matrix \(\mathbf{P} = \mathbf{K}[\mathbf{R} \mid \mathbf{t}]\) that turns any 3D point into a pixel.</p> <h2 id="credits-and-further-reading">Credits and further reading</h2> <p>This post follows section 2.1 of Lecture 2, <em>Image Formation</em>, in Prof. Andreas Geiger’s Computer Vision course at the University of Tübingen. The diagrams are my own.</p> <ul> <li> <a href="https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/lehrstuehle/autonomous-vision/lectures/computer-vision/" rel="external nofollow noopener" target="_blank">Computer Vision course page, with slides and lecture notes</a> (University of Tübingen)</li> <li> <a href="https://www.youtube.com/watch?v=D4wpa-prk4I" rel="external nofollow noopener" target="_blank">Computer Vision – Lecture 2.1 (Image Formation: Primitives and Transformations)</a>, the lecture video</li> <li> <a href="http://szeliski.org/Book/" rel="external nofollow noopener" target="_blank">Richard Szeliski, Computer Vision: Algorithms and Applications</a>, chapter 2.1</li> <li> <a href="https://www.robots.ox.ac.uk/~vgg/hzbook/" rel="external nofollow noopener" target="_blank">Hartley and Zisserman, Multiple View Geometry in Computer Vision</a>, chapter 4 for the DLT</li> </ul> </div> </article> </div> </div> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Indroneel Roy. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/academic-website/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/academic-website/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/academic-website/assets/al_math/js/mathjax-setup.js"></script> <script src="/academic-website/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script defer src="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.min.js" integrity="sha256-lo/r+jQ81wWrxdIiiiEEd538z4+dTJTt+leOuAS7GCw=" crossorigin="anonymous"></script> <script src="/academic-website/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/academic-website/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/academic-website/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/academic-website/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/academic-website/assets/al_img_tools/js/zoom.js"></script> <script defer src="/academic-website/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/academic-website/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/academic-website/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/academic-website/";
+    },
+  },{id: "nav-papers",
+          title: "papers",
+          description: "Manuscripts in reversed chronological order.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/papers/";
+          },
+        },{id: "nav-projects",
+          title: "projects",
+          description: "Research, 3D vision, applied, and from-scratch implementation projects.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/projects/";
+          },
+        },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/blog/";
+          },
+        },{id: "nav-repositories",
+          title: "repositories",
+          description: "Selected code repositories on GitHub.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/repositories/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "Download the full CV as a PDF with the button on the right.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/cv/";
+          },
+        },{id: "post-moving-shapes-transformations-and-homography-in-computer-vision",
+        
+          title: "Moving Shapes: Transformations and Homography in Computer Vision",
+        
+        description: "Translation, rotation, affine maps and the homography, the one matrix behind panoramas and scanner apps. Part 1b of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/moving-shapes-homography/";
+          
+        },
+      },{id: "post-points-lines-and-infinity-the-math-language-of-computer-vision",
+        
+          title: "Points, Lines and Infinity: The Math Language of Computer Vision",
+        
+        description: "Homogeneous coordinates explained simply, from parallel lines that meet to points at infinity. Part 1a of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/points-lines-infinity/";
+          
+        },
+      },{id: "post-how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-2-the-transformer",
+        
+          title: 'How Attention Mechanisms Are Revolutionizing Medical Image Segmentation — Part 2: The Transformer…... <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-2-the-transformer-0f6aaac53211?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-1-classical",
+        
+          title: 'How Attention Mechanisms Are Revolutionizing Medical Image Segmentation — Part 1: Classical… <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-1-classical-fe8b165131a0?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-deep-learning-for-image-processing-a-comprehensive-survey",
+        
+          title: 'Deep Learning for Image Processing: A Comprehensive Survey <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/deep-learning-for-image-processing-a-comprehensive-survey-9f035a3a4740?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-cnn-architecture-deep-dive",
+        
+          title: 'CNN Architecture Deep Dive <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/cnn-architecture-deep-dive-4ed57a7efb7d?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "news-graduated-with-a-b-sc-in-electrical-and-electronic-engineering-from-sust",
+          title: 'Graduated with a B.Sc. in Electrical and Electronic Engineering from SUST.',
+          description: "",
+          section: "News",},{id: "projects-from-a-single-camera-to-3d-point-clouds",
+          title: 'From a single camera to 3D point clouds',
+          description: "An end-to-end 3D vision pipeline: camera calibration, monocular depth estimation and point-cloud reconstruction with Open3D.",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/10_open3d/";
+            },},{id: "projects-edgemambaformer",
+          title: 'EdgeMambaFormer',
+          description: "Edge-guided cross-scale Mamba Transformer for colonoscopy polyp segmentation",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/1_edgemambaformer/";
+            },},{id: "projects-mshfnet",
+          title: 'MSHFNet',
+          description: "Multi-scale hybrid fusion network for multi-organ abdominal CT segmentation",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/2_mshfnet/";
+            },},{id: "projects-diffusion-models-in-semi-supervised-segmentation",
+          title: 'Diffusion models in semi-supervised segmentation',
+          description: "In progress — DDPM pretext tasks for segmentation under limited labels",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/3_diffusion_semisupervised/";
+            },},{id: "projects-polyformer",
+          title: 'PolyFormer',
+          description: "Hybrid CNN–Transformer for polyp segmentation (HybridCNN-Polyp-Segmentation)",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/4_polyformer/";
+            },},{id: "projects-cassava-leaf-disease-classification",
+          title: 'Cassava leaf disease classification',
+          description: "Vision Transformer (ViT-B/16) for cassava leaf disease classification",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/5_cassava/";
+            },},{id: "projects-wheat-head-detection",
+          title: 'Wheat head detection',
+          description: "YOLOv11-M wheat head detection",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/6_wheat/";
+            },},{id: "projects-agentflow",
+          title: 'Agentflow',
+          description: "Multi-tool conversational AI with LangGraph, LangChain, and Llama-3.3-70B via Groq",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/7_agentflow/";
+            },},{id: "projects-deep-learning-from-scratch",
+          title: 'Deep learning from scratch',
+          description: "CNNs, Transformers, diffusion models, and segmentation models implemented from scratch",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/8_from_scratch/";
+            },},{id: "projects-3d-reconstruction",
+          title: '3D Reconstruction',
+          description: "Exploring dense 3D reconstruction from images. Work in progress — code and results coming soon.",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/9_3d_reconstruction/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%69%6E%64%72%6F%6E%65%65%6C%31%30%30%30@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Indroneel-roy", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/indroneel68", "_blank");
+        },
+      },{
+        id: 'social-medium',
+        title: 'Medium',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://medium.com/@indroneelroy83", "_blank");
+        },
+      },{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/academic-website/assets/pdf/CV.pdf", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/academic-website/feed.xml", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/academic-website/assets/al_search/js/shortcut-key.js"></script> </body> </html>
