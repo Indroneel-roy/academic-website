@@ -1,0 +1,249 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Points, Lines and Infinity: The Math Language of Computer Vision | Indroneel Roy </title> <meta name="author" content="Indroneel Roy"> <meta name="description" content="Homogeneous coordinates explained simply, from parallel lines that meet to points at infinity. Part 1a of How a Camera Sees."> <meta name="keywords" content="computer vision, medical image segmentation, deep learning, mamba, transformers, diffusion models"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/academic-website/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.css" integrity="sha256-zTN0r+0OKaIv2xqeNNIYxNk0pWJ6+IqPGc1iDgVzWF0=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/academic-website/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%94%AC&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/academic-website/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://indroneel-roy.github.io/academic-website/blog/2026/points-lines-infinity/"> <script src="/academic-website/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/academic-website/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/academic-website/"> Indroneel Roy </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/academic-website/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/papers/">papers </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/projects/">projects </a> </li> <li class="nav-item active"> <a class="nav-link" href="/academic-website/blog/">blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/repositories/">repositories </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="row"> <div class="col-sm-3"> <nav id="toc-sidebar" class="sticky-top toc toc-sidebar" aria-label="Table of contents" data-toc-collapse="expanded" data-toc-collapse-depth=""></nav> </div> <div class="col-sm-9"> <div class="post"> <header class="post-header"> <h1 class="post-title">Points, Lines and Infinity: The Math Language of Computer Vision</h1> <p class="post-meta"> Created on December 03, 2026 </p> <p class="post-tags"> <a href="/academic-website/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a>   ·   <a href="/academic-website/blog/tag/computer-vision"> <i class="fa-solid fa-hashtag fa-sm"></i> computer-vision</a>   <a href="/academic-website/blog/tag/math"> <i class="fa-solid fa-hashtag fa-sm"></i> math</a>   ·   <a href="/academic-website/blog/category/how-a-camera-sees"> <i class="fa-solid fa-tag fa-sm"></i> how-a-camera-sees</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <h2 id="why-parallel-lines-meet-in-every-photo">Why parallel lines meet in every photo</h2> <p>Stand between the rails of a straight railway track and look ahead. The rails are parallel, yet in every photo they meet at a single point on the horizon. To describe that, computer vision needs a kind of math in which parallel lines are allowed to meet.</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/railway-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/railway-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/railway-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/railway.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="eager" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">The rails never meet in the real world, yet in the picture they meet at the vanishing point.</figcaption> </figure> <p>This is <strong>Part 1a</strong> of <em>How a Camera Sees</em>, a series on Andreas Geiger’s Computer Vision course at the University of Tübingen. It covers section 2.1 of Lecture 2: points, lines, planes, curves and <strong>points at infinity</strong>. You only need vectors, dot products and matrix multiplication.</p> <h2 id="why-ordinary-coordinates-are-not-enough">Why ordinary coordinates are not enough</h2> <p>Ordinary \((x, y)\) coordinates struggle with three things a camera does. Shifting a point is an addition while rotating it is a multiplication, so they do not combine into one matrix. Parallel lines need a special case, because they never meet. And perspective is a division by distance.</p> <p>One trick fixes all three: <strong>add one extra number to every point</strong>. This is called <em>homogeneous coordinates</em>, and every camera model in computer vision is written in it.</p> <h2 id="homogeneous-coordinates">Homogeneous coordinates</h2> <p>An ordinary 2D point \(\mathbf{x} = (x, y)\) gets a third number:</p> \[\tilde{\mathbf{x}} = (\tilde{x}, \tilde{y}, \tilde{w}) \in \mathbb{P}^2 = \mathbb{R}^3 \setminus \{(0, 0, 0)\}\] <p><strong>Scale does not matter.</strong> \((3, 5, 1)\), \((6, 10, 2)\) and \((30, 50, 10)\) are all the same point. Picture each one as an arrow from the origin: they all lie on one line, and the 2D point is where that line crosses the plane \(w = 1\).</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/rays-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/rays-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/rays-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/rays.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">Scaling a homogeneous vector slides it along a line through the origin. Where that line pierces the plane w = 1 is the 2D point.</figcaption> </figure> <ul> <li> <strong>Going in:</strong> add a 1 at the end. \((3, 5)\) becomes the <em>augmented vector</em> \(\bar{\mathbf{x}} = (3, 5, 1)\).</li> <li> <strong>Going out:</strong> divide by the last number.</li> </ul> \[\bar{\mathbf{x}} = \frac{\tilde{\mathbf{x}}}{\tilde{w}} = \left(\frac{\tilde{x}}{\tilde{w}}, \frac{\tilde{y}}{\tilde{w}}, 1\right) \qquad \text{e.g.} \quad (6, 10, 2) \rightarrow (3, 5, 1) \rightarrow (3, 5)\] <h3 id="points-at-infinity">Points at infinity</h3> <p>If the last number is <strong>0</strong>, you cannot divide by it. These are <strong>points at infinity</strong>: \((\tilde{x}, \tilde{y}, 0)\) means “infinitely far away in the direction \((\tilde{x}, \tilde{y})\)”. Watch \((1, 0, \tilde{w})\) as \(\tilde{w}\) shrinks:</p> \[(1, 0, 1) \rightarrow (1, 0) \qquad (1, 0, 0.1) \rightarrow (10, 0) \qquad (1, 0, 0.001) \rightarrow (1000, 0)\] <p>The point runs off to infinity along the x-axis. Ordinary coordinates cannot write such a point down. Homogeneous coordinates can, and that is what lets parallel lines meet.</p> <h2 id="lines-are-three-numbers-too">Lines are three numbers too</h2> <p>A 2D line is \(\tilde{\mathbf{l}} = (a, b, c)\), and a point lies on it when</p> \[\tilde{\mathbf{l}}^\top \bar{\mathbf{x}} = a x + b y + c = 0\] <p>So a line is a <em>test</em>: feed it a point, and it answers 0 if the point is on it. For example, \(x = 1\) is \((1, 0, -1)\). The point \((1, 5)\) gives \(1 + 0 - 1 = 0\), so it is on the line; \((3, 5)\) gives \(2\), so it is not.</p> <p>Notice that points and lines are <em>both</em> three numbers. This symmetry, called <strong>point–line duality</strong>, means every rule for points has a twin rule for lines.</p> <p>If you divide \(\tilde{\mathbf{l}}\) so that \((a, b)\) has length 1, you get the <strong>normalized form</strong> \(\tilde{\mathbf{l}} = (\mathbf{n}, -d)\): \(\mathbf{n}\) is the <strong>normal</strong>, pointing straight out of the line, and \(d\) is the line’s <strong>distance from the origin</strong>.</p> <h2 id="the-cross-product-does-the-work">The cross product does the work</h2> <p>The cross product of two 3-vectors is perpendicular to both of them. That single property gives two rules:</p> \[\underbrace{\tilde{\mathbf{x}} = \tilde{\mathbf{l}}_1 \times \tilde{\mathbf{l}}_2}_{\text{where two lines meet}} \qquad\qquad \underbrace{\tilde{\mathbf{l}} = \bar{\mathbf{x}}_1 \times \bar{\mathbf{x}}_2}_{\text{line through two points}}\] <p>Why does the first one work? \(\tilde{\mathbf{l}}_1 \times \tilde{\mathbf{l}}_2\) is perpendicular to \(\tilde{\mathbf{l}}_1\), so \(\tilde{\mathbf{l}}_1^\top \tilde{\mathbf{x}} = 0\) and the point lies on line 1. For the same reason it lies on line 2. The lecture writes the cross product as a matrix times a vector, \(\mathbf{a} \times \mathbf{b} = [\mathbf{a}]_\times \mathbf{b}\):</p> \[[\mathbf{a}]_\times = \begin{bmatrix} 0 &amp; -a_3 &amp; a_2 \\ a_3 &amp; 0 &amp; -a_1 \\ -a_2 &amp; a_1 &amp; 0 \end{bmatrix}\] <p><strong>Two lines that cross.</strong> \(y = 1\) is \((0, 1, -1)\) and \(x = 2\) is \((1, 0, -2)\):</p> \[(0, 1, -1) \times (1, 0, -2) = (-2, -1, -1) \sim (2, 1, 1) \;\rightarrow\; \text{the point } (2, 1)\] <p>The \(\sim\) means “is the same point as”: multiplying by \(-1\) is just a change of scale.</p> <p><strong>Two parallel lines.</strong> \(x = 1\) is \((1, 0, -1)\) and \(x = 2\) is \((1, 0, -2)\):</p> \[(1, 0, -1) \times (1, 0, -2) = (0, 1, 0)\] <p>The last number is 0, so this is a point at infinity in the direction \((0, 1)\), straight up, which is exactly the direction both lines run. <strong>Parallel lines meet at infinity.</strong> A camera maps that point to an ordinary point in the photo: the vanishing point of our railway track.</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/intersections-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/intersections-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/intersections-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/intersections.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">Crossing lines give an ordinary point. Parallel lines give a point at infinity in their shared direction.</figcaption> </figure> <p>So one formula covers every case: if the last number is 0, the lines are parallel.</p> <h2 id="the-line-at-infinity">The line at infinity</h2> <p>All points at infinity lie on one line, \(\tilde{\mathbf{l}}_\infty = (0, 0, 1)\), because</p> \[(0, 0, 1) \cdot (\tilde{x}, \tilde{y}, 0) = 0 \quad \text{for every } \tilde{x}, \tilde{y}\] <p>Its equation is simply \(\tilde{w} = 0\). In a photo of flat land, the horizon is the image of the ground’s line at infinity.</p> <h2 id="curves-conics">Curves: conics</h2> <p>Slice a double cone (two ice-cream cones touching at their tips) with a flat plane, and you get a <strong>conic</strong>. A flat cut gives a circle, a slight tilt an ellipse, a tilt as steep as the cone’s side a parabola, and a steeper cut through both cones a hyperbola. Every one of them fits a single equation with a symmetric \(3 \times 3\) matrix \(\mathbf{Q}\):</p> \[\{ \bar{\mathbf{x}} \mid \bar{\mathbf{x}}^\top \mathbf{Q} \, \bar{\mathbf{x}} = 0 \}\] <p>A line uses \(\bar{\mathbf{x}}\) once, so its equation is linear; a conic uses it twice, so its equation is quadratic. For example, the unit circle \(x^2 + y^2 - 1 = 0\) is</p> \[\begin{pmatrix} x &amp; y &amp; 1 \end{pmatrix} \begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; -1 \end{bmatrix} \begin{pmatrix} x \\ y \\ 1 \end{pmatrix} = x^2 + y^2 - 1 = 0\] <p>Why does a camera care? A round coin photographed at an angle shows up as an ellipse. Because a conic is just a matrix, you can compute exactly how it changes between views, which is useful for camera calibration and multi-view geometry.</p> <h2 id="going-3d">Going 3D</h2> <p>Everything carries over to 3D with one more number.</p> <ul> <li> <strong>Points:</strong> \(\tilde{\mathbf{x}} = (\tilde{x}, \tilde{y}, \tilde{z}, \tilde{w})\). Divide by \(\tilde{w}\) to get back, and \(\tilde{w} = 0\) is a point at infinity. \((2, 4, 6, 2)\) is the point \((1, 2, 3)\).</li> <li> <strong>Planes</strong> play the role of lines: \(\tilde{\mathbf{m}} = (a, b, c, d)\), and a point is on the plane when \(ax + by + cz + d = 0\). A floor at height 3, \(z - 3 = 0\), is \((0, 0, 1, -3)\). In normalized form \((\mathbf{n}, -d)\), \(\mathbf{n}\) is the plane’s normal and \(d\) its distance from the origin, so the equation reads \(\mathbf{n} \cdot \mathbf{x} = d\).</li> <li> <strong>The plane at infinity</strong> is \(\tilde{\mathbf{m}}_\infty = (0, 0, 0, 1)\). Its equation is simply \(\tilde{w} = 0\).</li> <li> <strong>3D lines</strong> are the awkward ones. Writing a line through two points as \(\mathbf{x} = (1 - \lambda)\mathbf{p} + \lambda \mathbf{q}\) uses 6 numbers, but a 3D line has only 4 degrees of freedom. Leaner options are the two-plane parameterization and Plücker coordinates.</li> <li> <strong>Quadrics</strong> are 3D conics: \(\bar{\mathbf{x}}^\top \mathbf{Q} \, \bar{\mathbf{x}} = 0\) with a \(4 \times 4\) matrix \(\mathbf{Q}\) gives spheres, ellipsoids, paraboloids, hyperboloids and saddles.</li> </ul> <p>The lecture ends this topic with research from Geiger’s own group: <a href="https://arxiv.org/abs/1904.09970" rel="external nofollow noopener" target="_blank">Superquadrics Revisited</a> (Paschalidou, Ulusoy and Geiger, CVPR 2019). It extends quadrics so that a neural network can describe objects such as chairs and airplanes with a handful of simple parts.</p> <h2 id="key-ideas">Key ideas</h2> <ol> <li> <strong>Add one number.</strong> A homogeneous point is an ordinary point with an extra coordinate, usually 1.</li> <li> <strong>Scale does not matter.</strong> \((3, 5, 1)\) and \((6, 10, 2)\) are the same point. Divide by the last number to get back.</li> <li> <strong>\(\tilde{w} = 0\) means infinity.</strong> A point with last number 0 is a direction, not a place.</li> <li> <strong>The cross product does the work.</strong> Meeting point of two lines: \(\tilde{\mathbf{l}}_1 \times \tilde{\mathbf{l}}_2\). Line through two points: \(\bar{\mathbf{x}}_1 \times \bar{\mathbf{x}}_2\). Parallel lines simply give a point at infinity.</li> <li> <strong>3D is the same story.</strong> Points and planes get a fourth number, and conics become quadrics. Only 3D lines are awkward.</li> </ol> <h2 id="whats-next">What’s next</h2> <p>In <strong>Part 1b</strong> we learn to move these shapes: translation, rotation, scaling, affine maps and the homography behind panorama stitching and document-scanner apps.</p> <h2 id="credits-and-further-reading">Credits and further reading</h2> <p>This post follows section 2.1 of Lecture 2, <em>Image Formation</em>, in Prof. Andreas Geiger’s Computer Vision course at the University of Tübingen. The diagrams are my own.</p> <ul> <li> <a href="https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/lehrstuehle/autonomous-vision/lectures/computer-vision/" rel="external nofollow noopener" target="_blank">Computer Vision course page, with slides, lecture notes and exercises</a> (University of Tübingen)</li> <li> <a href="https://www.youtube.com/watch?v=D4wpa-prk4I" rel="external nofollow noopener" target="_blank">Computer Vision – Lecture 2.1 (Image Formation: Primitives and Transformations)</a>, the lecture video</li> <li> <a href="http://szeliski.org/Book/" rel="external nofollow noopener" target="_blank">Richard Szeliski, Computer Vision: Algorithms and Applications</a>, chapter 2.1, free online</li> <li> <a href="https://www.robots.ox.ac.uk/~vgg/hzbook/" rel="external nofollow noopener" target="_blank">Hartley and Zisserman, Multiple View Geometry in Computer Vision</a>, chapter 2</li> </ul> </div> </article> </div> </div> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Indroneel Roy. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/academic-website/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/academic-website/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/academic-website/assets/al_math/js/mathjax-setup.js"></script> <script src="/academic-website/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script defer src="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.min.js" integrity="sha256-lo/r+jQ81wWrxdIiiiEEd538z4+dTJTt+leOuAS7GCw=" crossorigin="anonymous"></script> <script src="/academic-website/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/academic-website/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/academic-website/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/academic-website/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/academic-website/assets/al_img_tools/js/zoom.js"></script> <script defer src="/academic-website/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/academic-website/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/academic-website/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/academic-website/";
+    },
+  },{id: "nav-papers",
+          title: "papers",
+          description: "Manuscripts in reversed chronological order.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/papers/";
+          },
+        },{id: "nav-projects",
+          title: "projects",
+          description: "Research, 3D vision, applied, and from-scratch implementation projects.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/projects/";
+          },
+        },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/blog/";
+          },
+        },{id: "nav-repositories",
+          title: "repositories",
+          description: "Selected code repositories on GitHub.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/repositories/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "Download the full CV as a PDF with the button on the right.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/cv/";
+          },
+        },{id: "post-points-lines-and-infinity-the-math-language-of-computer-vision",
+        
+          title: "Points, Lines and Infinity: The Math Language of Computer Vision",
+        
+        description: "Homogeneous coordinates explained simply, from parallel lines that meet to points at infinity. Part 1a of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/points-lines-infinity/";
+          
+        },
+      },{id: "post-points-lines-and-infinity-the-math-language-of-computer-vision",
+        
+          title: 'Points, Lines and Infinity: The Math Language of Computer Vision <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/points-lines-and-infinity-the-math-language-of-computer-vision-9793222fdfca?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-2-the-transformer",
+        
+          title: 'How Attention Mechanisms Are Revolutionizing Medical Image Segmentation — Part 2: The Transformer…... <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-2-the-transformer-0f6aaac53211?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-1-classical",
+        
+          title: 'How Attention Mechanisms Are Revolutionizing Medical Image Segmentation — Part 1: Classical… <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-1-classical-fe8b165131a0?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-deep-learning-for-image-processing-a-comprehensive-survey",
+        
+          title: 'Deep Learning for Image Processing: A Comprehensive Survey <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/deep-learning-for-image-processing-a-comprehensive-survey-9f035a3a4740?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-cnn-architecture-deep-dive",
+        
+          title: 'CNN Architecture Deep Dive <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/cnn-architecture-deep-dive-4ed57a7efb7d?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "news-graduated-with-a-b-sc-in-electrical-and-electronic-engineering-from-sust",
+          title: 'Graduated with a B.Sc. in Electrical and Electronic Engineering from SUST.',
+          description: "",
+          section: "News",},{id: "projects-from-a-single-camera-to-3d-point-clouds",
+          title: 'From a single camera to 3D point clouds',
+          description: "An end-to-end 3D vision pipeline: camera calibration, monocular depth estimation and point-cloud reconstruction with Open3D.",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/10_open3d/";
+            },},{id: "projects-edgemambaformer",
+          title: 'EdgeMambaFormer',
+          description: "Edge-guided cross-scale Mamba Transformer for colonoscopy polyp segmentation",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/1_edgemambaformer/";
+            },},{id: "projects-mshfnet",
+          title: 'MSHFNet',
+          description: "Multi-scale hybrid fusion network for multi-organ abdominal CT segmentation",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/2_mshfnet/";
+            },},{id: "projects-diffusion-models-in-semi-supervised-segmentation",
+          title: 'Diffusion models in semi-supervised segmentation',
+          description: "In progress — DDPM pretext tasks for segmentation under limited labels",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/3_diffusion_semisupervised/";
+            },},{id: "projects-polyformer",
+          title: 'PolyFormer',
+          description: "Hybrid CNN–Transformer for polyp segmentation (HybridCNN-Polyp-Segmentation)",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/4_polyformer/";
+            },},{id: "projects-cassava-leaf-disease-classification",
+          title: 'Cassava leaf disease classification',
+          description: "Vision Transformer (ViT-B/16) for cassava leaf disease classification",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/5_cassava/";
+            },},{id: "projects-wheat-head-detection",
+          title: 'Wheat head detection',
+          description: "YOLOv11-M wheat head detection",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/6_wheat/";
+            },},{id: "projects-agentflow",
+          title: 'Agentflow',
+          description: "Multi-tool conversational AI with LangGraph, LangChain, and Llama-3.3-70B via Groq",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/7_agentflow/";
+            },},{id: "projects-deep-learning-from-scratch",
+          title: 'Deep learning from scratch',
+          description: "CNNs, Transformers, diffusion models, and segmentation models implemented from scratch",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/8_from_scratch/";
+            },},{id: "projects-3d-reconstruction",
+          title: '3D Reconstruction',
+          description: "Exploring dense 3D reconstruction from images. Work in progress — code and results coming soon.",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/9_3d_reconstruction/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%69%6E%64%72%6F%6E%65%65%6C%31%30%30%30@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Indroneel-roy", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/indroneel68", "_blank");
+        },
+      },{
+        id: 'social-medium',
+        title: 'Medium',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://medium.com/@indroneelroy83", "_blank");
+        },
+      },{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/academic-website/assets/pdf/CV.pdf", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/academic-website/feed.xml", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/academic-website/assets/al_search/js/shortcut-key.js"></script> </body> </html>
