@@ -1,0 +1,282 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Inside Your Phone's Camera: From Light to JPEG | Indroneel Roy </title> <meta name="author" content="Indroneel Roy"> <meta name="description" content="Shutter, sensor, the Bayer colour filter, demosaicing, gamma and JPEG compression, step by step. Part 4 of How a Camera Sees."> <meta name="keywords" content="computer vision, medical image segmentation, deep learning, mamba, transformers, diffusion models"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/academic-website/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.css" integrity="sha256-zTN0r+0OKaIv2xqeNNIYxNk0pWJ6+IqPGc1iDgVzWF0=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/academic-website/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%94%AC&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/academic-website/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://indroneel-roy.github.io/academic-website/blog/2026/inside-your-phones-camera/"> <script src="/academic-website/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/academic-website/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/academic-website/"> Indroneel Roy </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/academic-website/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/papers/">papers </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/projects/">projects </a> </li> <li class="nav-item active"> <a class="nav-link" href="/academic-website/blog/">blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/repositories/">repositories </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="row"> <div class="col-sm-3"> <nav id="toc-sidebar" class="sticky-top toc toc-sidebar" aria-label="Table of contents" data-toc-collapse="expanded" data-toc-collapse-depth=""></nav> </div> <div class="col-sm-9"> <div class="post"> <header class="post-header"> <h1 class="post-title">Inside Your Phone's Camera: From Light to JPEG</h1> <p class="post-meta"> Created on December 03, 2026 </p> <p class="post-tags"> <a href="/academic-website/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a>   ·   <a href="/academic-website/blog/tag/computer-vision"> <i class="fa-solid fa-hashtag fa-sm"></i> computer-vision</a>   <a href="/academic-website/blog/tag/photography"> <i class="fa-solid fa-hashtag fa-sm"></i> photography</a>   ·   <a href="/academic-website/blog/category/how-a-camera-sees"> <i class="fa-solid fa-tag fa-sm"></i> how-a-camera-sees</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <h2 id="your-camera-guesses-two-thirds-of-every-photo">Your camera guesses two thirds of every photo</h2> <p>A “12 megapixel” phone camera does not measure 12 million colours. Each of its pixels measures just <strong>one</strong> colour, red, green or blue, and the other two are <strong>guessed</strong> from the neighbours. That is one of several surprising steps between light hitting the lens and a JPEG landing in your gallery.</p> <p>This is <strong>Part 4</strong>, the last part of <em>How a Camera Sees</em>, a series on Andreas Geiger’s Computer Vision course at the University of Tübingen. It covers section 2.4 of Lecture 2, <em>Image Sensing Pipeline</em>. <a href="/academic-website/blog/2026/light-materials-lenses/">Part 3</a> followed the light up to the lens. Now we go inside the camera body.</p> <h2 id="the-whole-pipeline-at-a-glance">The whole pipeline at a glance</h2> <p>The lecture splits the journey into three stages:</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/pipeline-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/pipeline-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/pipeline-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/pipeline.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="eager" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">From light to JPEG: the camera body lets light in, the sensor chip measures it, and the image processor cleans it up.</figcaption> </figure> <ol> <li> <strong>Physical light transport:</strong> the lens focuses the light, the aperture sets how much comes in and the shutter sets for how long. Nothing is digital yet.</li> <li> <strong>Photon measurement:</strong> the sensor turns light into electric charge, the <strong>gain</strong> (ISO) amplifies it, and the <strong>ADC</strong> (analog-to-digital converter) turns it into whole numbers. Saved at this point, the data is a <strong>RAW</strong> file: unprocessed, with 12 to 14 bits per pixel, which leaves lots of room for editing.</li> <li> <strong>Image signal processing (ISP):</strong> a chip fills in missing colours, removes noise, fixes colours (<strong>white balance</strong> makes white look white under yellow indoor light), applies gamma and compresses the result into a <strong>JPEG</strong>.</li> </ol> <p>One consequence matters for computer vision: the numbers in a JPEG are <strong>not pure measurements of light</strong>. White balance, gamma and compression have all changed them. Methods that need the true amount of light, such as recovering shape from shading, should use RAW images or at least undo the gamma.</p> <h2 id="shutter-how-long-the-light-gets-in">Shutter: how long the light gets in</h2> <p>The shutter opens and closes to expose the sensor for a set time, the <strong>exposure time</strong> or shutter speed. Like catching rain in a bucket, the longer it stays open, the more light you collect. Typical values run from 1/4000 s to 30 s, and doubling the time doubles the light.</p> <ul> <li> <strong>Too long:</strong> the image is <strong>overexposed</strong> (bright parts turn pure white), and anything that moves smears into <strong>motion blur</strong>.</li> <li> <strong>Too short:</strong> the image is <strong>underexposed</strong> and dark. Brightening it afterwards with more gain also amplifies the <strong>noise</strong>.</li> </ul> <p>A <strong>focal plane shutter</strong> sits right in front of the sensor and uses two curtains: the first opens, the second closes. Most digital cameras combine this <strong>mechanical</strong> shutter with an <strong>electronic</strong> one, which simply resets the pixels and reads them out; phones use only the electronic kind. Many electronic shutters read the sensor <strong>one row at a time</strong>. If something moves fast during that time, it comes out bent: the <strong>rolling shutter effect</strong>, which makes propellers look curved and fast-panned video wobble.</p> <p>Shutter, aperture and gain together form a trade-off that photographers call the exposure triangle. Each one buys more light at a cost: a longer shutter means more blur, a bigger aperture means less depth of field (Part 3), and a higher gain means more noise.</p> <h2 id="sensor-counting-photons">Sensor: counting photons</h2> <p>Each pixel of the sensor is like a tiny <strong>bucket</strong>. Its photodiode turns arriving photons into electrons, which collect in the bucket during the exposure. Too much light and the bucket overflows: the pixel <strong>saturates</strong> and shows pure white.</p> <p>There are two ways to read the buckets out:</p> <ul> <li> <strong>CCD</strong> sensors pass each pixel’s charge from pixel to pixel, like a bucket line, to a single output where it becomes a voltage. They give clean images but are slower, more power-hungry and more expensive.</li> <li> <strong>CMOS</strong> sensors convert charge to voltage <strong>inside every pixel</strong>. They are faster, cheaper and use less power, and they are now the standard in phones and almost every other camera.</li> </ul> <p>Why are <strong>bigger sensors</strong> less noisy? Light arrives randomly, like raindrops, so the photon count always wobbles by about its <strong>square root</strong>. A small pixel that catches 100 photons wobbles by about 10, a 10% error. A large pixel that catches 10,000 photons wobbles by about 100, only 1%. Bigger pixels catch more light, so the noise is a smaller share of the signal. That is why a full-frame camera (36 × 24 mm sensor) beats a phone in the dark.</p> <h2 id="colour-the-bayer-filter-and-demosaicing">Colour: the Bayer filter and demosaicing</h2> <p>A pixel only counts photons. It cannot tell what colour they were. The fix is a tiny <strong>colour filter</strong> on top of every pixel, so that each pixel sees only red, only green or only blue light. The most common layout is the <strong>Bayer pattern</strong>, which repeats a \(2 \times 2\) tile of green, red, blue and green.</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/bayer-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/bayer-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/bayer-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/bayer.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">Left: the Bayer pattern. Right: a red pixel borrows its missing green and blue values from the pixels around it.</figcaption> </figure> <p>The pattern has <strong>twice as many green</strong> pixels as red or blue, because human eyes are most sensitive to green and see most brightness detail there.</p> <p>Each pixel now knows only one colour, so the other two are filled in from the neighbours. This step is called <strong>demosaicing</strong>. The simplest version averages the nearest pixels of each missing colour. A red pixel has green neighbours above, below, left and right, and blue neighbours on its four corners, so in the example above:</p> \[G = \frac{100 + 110 + 90 + 100}{4} = 100 \qquad\qquad B = \frac{40 + 60 + 50 + 50}{4} = 50\] <p>The pixel becomes \((R, G, B) = (200, 100, 50)\), with only the 200 actually measured. Averaging works well because neighbouring pixels usually have similar colours. At sharp edges and fine stripes it can go wrong, leaving coloured fringes or strange patterns called <strong>moiré</strong>. Better algorithms follow the direction of edges, and modern phones often use neural networks. The filter also throws away about two thirds of the light, which is why many industrial and robotics cameras are black and white.</p> <h3 id="how-each-pixels-value-is-computed">How each pixel’s value is computed</h3> <p>How strongly a red pixel reacts depends on the colour (wavelength \(\lambda\)) of the light. The lecture writes the red value as</p> \[R = \int L(\lambda) \, S_R(\lambda) \, d\lambda\] <p>In words: for every wavelength, multiply <strong>how much light arrives</strong>, \(L(\lambda)\), by <strong>how sensitive the red pixel is</strong> to it, \(S_R(\lambda)\), and add everything up. Green and blue work the same way with their own curves. The sensitivity curves come from the sensor’s manufacturer, and they differ slightly between cameras, which is why two cameras show the same scene in slightly different colours.</p> <h3 id="colour-spaces">Colour spaces</h3> <p>The same colours can be described in different ways, called <strong>colour spaces</strong>. <strong>RGB</strong> stores red, green and blue. <strong>L*a*b*</strong> stores lightness plus two colour axes (green to red, blue to yellow). <strong>HSV</strong> stores hue (which colour), saturation (how vivid) and value (how bright). Picking the right one can make a task much easier: in the hue channel of HSV, for example, a purple flower stands out sharply from green leaves, while in R, G or B alone it does not.</p> <h2 id="gamma-spending-storage-where-your-eyes-look">Gamma: spending storage where your eyes look</h2> <p>An 8-bit image has only <strong>256 brightness levels</strong>. Human eyes notice small changes in <strong>dark</strong> areas far more than in bright ones: going from 1 candle to 2 in a dark room is obvious, while going from 100 to 101 is invisible. Spreading the 256 levels evenly would waste many on bright tones and leave too few for shadows, giving visible stripes (banding) in dark areas.</p> <p>So before storing, the camera applies a curve that <strong>gives more levels to dark tones</strong>:</p> \[Y' = Y^{1/\gamma} \qquad (\gamma \approx 2.2)\] <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/gamma-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/gamma-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/gamma-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/gamma.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">With gamma, the darkest 10% of real brightness is stored with 35% of the available levels.</figcaption> </figure> <p>For example, a very dark value \(Y = 0.01\) is stored as about 31 out of 255 instead of 3, while the middle value \(Y = 0.5\) becomes 186. When the image is displayed, the curve is undone with \(Y = Y'^{\gamma}\). The rounding errors end up where your eyes cannot see them.</p> <p>This is also the reason for the warning earlier: a JPEG pixel value of 128 is <strong>not</strong> half as bright as 255. Undo the gamma and it is \((128/255)^{2.2} \approx 0.22\), only about a fifth.</p> <h2 id="compression-how-a-jpeg-gets-small">Compression: how a JPEG gets small</h2> <p>The last step shrinks the file. JPEG does it in four moves:</p> <ol> <li> <strong>Brightness before colour.</strong> Eyes notice brightness detail much more than colour detail, so brightness is kept sharp and colour is stored at lower resolution.</li> <li> <strong>Small blocks.</strong> The image is cut into \(8 \times 8\) pixel blocks, each handled on its own.</li> <li> <strong>A recipe of patterns.</strong> Each block is described as a mix of 64 standard wave patterns, from flat to finely striped, using the <strong>discrete cosine transform (DCT)</strong>. Most real blocks are smooth, so a few patterns carry almost everything. (The lecture notes that for natural images the DCT is close to PCA, the best possible set of patterns.)</li> <li> <strong>Round off the small stuff.</strong> Tiny amounts of the detailed patterns are rounded to zero, which is where the space is saved. The remaining numbers are stored efficiently with <strong>Huffman codes</strong>: common numbers get short codes, like the letter E in Morse code.</li> </ol> <p>Compress too hard and too much detail is rounded away: the \(8 \times 8\) blocks start to show as visible squares. Newer methods train <strong>neural networks</strong> to compress images even further at the same quality.</p> <h2 id="key-ideas">Key ideas</h2> <ol> <li> <strong>Three stages.</strong> The camera body lets light in, the sensor measures it (RAW), and the image processor turns it into a JPEG.</li> <li> <strong>Every exposure is a trade-off.</strong> Shutter time, aperture and gain each add light at a cost: blur, shallow focus or noise.</li> <li> <strong>Bigger pixels, less noise.</strong> Photon noise grows with the square root of the light, so catching more photons gives cleaner images.</li> <li> <strong>Two thirds of the colour is guessed.</strong> The Bayer filter gives each pixel one colour; demosaicing fills in the rest from the neighbours.</li> <li> <strong>JPEG values are not light.</strong> Gamma and compression change them, so undo gamma (or use RAW) before doing physics with pixels.</li> </ol> <h2 id="the-whole-series">The whole series</h2> <p>That completes Lecture 2, <em>Image Formation</em>. Here is the series in order:</p> <ul> <li> <a href="/academic-website/blog/2026/points-lines-infinity/">Part 1a: Points, Lines and Infinity</a>: homogeneous coordinates.</li> <li> <a href="/academic-website/blog/2026/moving-shapes-homography/">Part 1b: Moving Shapes</a>: transformations and the homography.</li> <li> <a href="/academic-website/blog/2026/from-3d-world-to-2d-pixel/">Part 2: From 3D World to 2D Pixel</a>: the camera model \(\mathbf{P} = \mathbf{K}[\mathbf{R} \mid \mathbf{t}]\).</li> <li> <a href="/academic-website/blog/2026/light-materials-lenses/">Part 3: Light, Materials and Lenses</a>: brightness, focus and depth of field.</li> <li>Part 4: Inside Your Phone’s Camera (this post).</li> </ul> <h2 id="credits-and-further-reading">Credits and further reading</h2> <p>This post follows section 2.4 of Lecture 2, <em>Image Formation</em>, in Prof. Andreas Geiger’s Computer Vision course at the University of Tübingen. The diagrams are my own.</p> <ul> <li> <a href="https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/lehrstuehle/autonomous-vision/lectures/computer-vision/" rel="external nofollow noopener" target="_blank">Computer Vision course page, with slides and lecture notes</a> (University of Tübingen)</li> <li> <a href="http://szeliski.org/Book/" rel="external nofollow noopener" target="_blank">Richard Szeliski, Computer Vision: Algorithms and Applications</a>, chapter 2.3 on the digital camera</li> </ul> </div> </article> </div> </div> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Indroneel Roy. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/academic-website/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/academic-website/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/academic-website/assets/al_math/js/mathjax-setup.js"></script> <script src="/academic-website/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script defer src="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.min.js" integrity="sha256-lo/r+jQ81wWrxdIiiiEEd538z4+dTJTt+leOuAS7GCw=" crossorigin="anonymous"></script> <script src="/academic-website/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/academic-website/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/academic-website/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/academic-website/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/academic-website/assets/al_img_tools/js/zoom.js"></script> <script defer src="/academic-website/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/academic-website/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/academic-website/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/academic-website/";
+    },
+  },{id: "nav-papers",
+          title: "papers",
+          description: "Manuscripts in reversed chronological order.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/papers/";
+          },
+        },{id: "nav-projects",
+          title: "projects",
+          description: "Research, 3D vision, applied, and from-scratch implementation projects.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/projects/";
+          },
+        },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/blog/";
+          },
+        },{id: "nav-repositories",
+          title: "repositories",
+          description: "Selected code repositories on GitHub.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/repositories/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "Download the full CV as a PDF with the button on the right.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/cv/";
+          },
+        },{id: "post-inside-your-phone-39-s-camera-from-light-to-jpeg",
+        
+          title: "Inside Your Phone&#39;s Camera: From Light to JPEG",
+        
+        description: "Shutter, sensor, the Bayer colour filter, demosaicing, gamma and JPEG compression, step by step. Part 4 of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/inside-your-phones-camera/";
+          
+        },
+      },{id: "post-light-materials-and-lenses-what-decides-a-pixel-39-s-brightness",
+        
+          title: "Light, Materials and Lenses: What Decides a Pixel&#39;s Brightness",
+        
+        description: "The rendering equation, diffuse and shiny surfaces, why cameras need lenses, the thin lens equation and depth of field. Part 3 of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/light-materials-lenses/";
+          
+        },
+      },{id: "post-from-3d-world-to-2d-pixel-how-a-camera-forms-an-image",
+        
+          title: "From 3D World to 2D Pixel: How a Camera Forms an Image",
+        
+        description: "The pinhole camera, perspective and orthographic projection, the camera matrix P = K[R|t] and lens distortion. Part 2 of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/from-3d-world-to-2d-pixel/";
+          
+        },
+      },{id: "post-moving-shapes-transformations-and-homography-in-computer-vision",
+        
+          title: "Moving Shapes: Transformations and Homography in Computer Vision",
+        
+        description: "Translation, rotation, affine maps and the homography, the one matrix behind panoramas and scanner apps. Part 1b of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/moving-shapes-homography/";
+          
+        },
+      },{id: "post-points-lines-and-infinity-the-math-language-of-computer-vision",
+        
+          title: "Points, Lines and Infinity: The Math Language of Computer Vision",
+        
+        description: "Homogeneous coordinates explained simply, from parallel lines that meet to points at infinity. Part 1a of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/points-lines-infinity/";
+          
+        },
+      },{id: "post-how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-2-the-transformer",
+        
+          title: 'How Attention Mechanisms Are Revolutionizing Medical Image Segmentation — Part 2: The Transformer…... <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-2-the-transformer-0f6aaac53211?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-1-classical",
+        
+          title: 'How Attention Mechanisms Are Revolutionizing Medical Image Segmentation — Part 1: Classical… <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-1-classical-fe8b165131a0?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-deep-learning-for-image-processing-a-comprehensive-survey",
+        
+          title: 'Deep Learning for Image Processing: A Comprehensive Survey <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/deep-learning-for-image-processing-a-comprehensive-survey-9f035a3a4740?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-cnn-architecture-deep-dive",
+        
+          title: 'CNN Architecture Deep Dive <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/cnn-architecture-deep-dive-4ed57a7efb7d?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "news-graduated-with-a-b-sc-in-electrical-and-electronic-engineering-from-sust",
+          title: 'Graduated with a B.Sc. in Electrical and Electronic Engineering from SUST.',
+          description: "",
+          section: "News",},{id: "projects-from-a-single-camera-to-3d-point-clouds",
+          title: 'From a single camera to 3D point clouds',
+          description: "An end-to-end 3D vision pipeline: camera calibration, monocular depth estimation and point-cloud reconstruction with Open3D.",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/10_open3d/";
+            },},{id: "projects-edgemambaformer",
+          title: 'EdgeMambaFormer',
+          description: "Edge-guided cross-scale Mamba Transformer for colonoscopy polyp segmentation",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/1_edgemambaformer/";
+            },},{id: "projects-mshfnet",
+          title: 'MSHFNet',
+          description: "Multi-scale hybrid fusion network for multi-organ abdominal CT segmentation",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/2_mshfnet/";
+            },},{id: "projects-diffusion-models-in-semi-supervised-segmentation",
+          title: 'Diffusion models in semi-supervised segmentation',
+          description: "In progress — DDPM pretext tasks for segmentation under limited labels",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/3_diffusion_semisupervised/";
+            },},{id: "projects-polyformer",
+          title: 'PolyFormer',
+          description: "Hybrid CNN–Transformer for polyp segmentation (HybridCNN-Polyp-Segmentation)",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/4_polyformer/";
+            },},{id: "projects-cassava-leaf-disease-classification",
+          title: 'Cassava leaf disease classification',
+          description: "Vision Transformer (ViT-B/16) for cassava leaf disease classification",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/5_cassava/";
+            },},{id: "projects-wheat-head-detection",
+          title: 'Wheat head detection',
+          description: "YOLOv11-M wheat head detection",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/6_wheat/";
+            },},{id: "projects-agentflow",
+          title: 'Agentflow',
+          description: "Multi-tool conversational AI with LangGraph, LangChain, and Llama-3.3-70B via Groq",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/7_agentflow/";
+            },},{id: "projects-deep-learning-from-scratch",
+          title: 'Deep learning from scratch',
+          description: "CNNs, Transformers, diffusion models, and segmentation models implemented from scratch",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/8_from_scratch/";
+            },},{id: "projects-3d-reconstruction",
+          title: '3D Reconstruction',
+          description: "Exploring dense 3D reconstruction from images. Work in progress — code and results coming soon.",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/9_3d_reconstruction/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%69%6E%64%72%6F%6E%65%65%6C%31%30%30%30@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Indroneel-roy", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/indroneel68", "_blank");
+        },
+      },{
+        id: 'social-medium',
+        title: 'Medium',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://medium.com/@indroneelroy83", "_blank");
+        },
+      },{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/academic-website/assets/pdf/CV.pdf", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/academic-website/feed.xml", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/academic-website/assets/al_search/js/shortcut-key.js"></script> </body> </html>
