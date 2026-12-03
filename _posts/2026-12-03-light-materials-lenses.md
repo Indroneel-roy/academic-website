@@ -132,7 +132,7 @@ Two common lens flaws show up in almost every camera.
 
 ## What's next
 
-Part 4 goes inside the camera body: the shutter, the sensor, the colour filter that lets a pixel see colour, gamma, and how a JPEG is made.
+[Part 4]({% post_url 2026-12-03-inside-your-phones-camera %}) goes inside the camera body: the shutter, the sensor, the colour filter that lets a pixel see colour, gamma, and how a JPEG is made.
 
 ## Credits and further reading
 
