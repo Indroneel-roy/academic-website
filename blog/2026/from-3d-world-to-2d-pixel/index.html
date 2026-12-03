@@ -1,0 +1,260 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> From 3D World to 2D Pixel: How a Camera Forms an Image | Indroneel Roy </title> <meta name="author" content="Indroneel Roy"> <meta name="description" content="The pinhole camera, perspective and orthographic projection, the camera matrix P=K[R|t] and lens distortion. Part 2 of How a Camera Sees."> <meta name="keywords" content="computer vision, medical image segmentation, deep learning, mamba, transformers, diffusion models"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/academic-website/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.css" integrity="sha256-zTN0r+0OKaIv2xqeNNIYxNk0pWJ6+IqPGc1iDgVzWF0=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/academic-website/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%94%AC&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/academic-website/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://indroneel-roy.github.io/academic-website/blog/2026/from-3d-world-to-2d-pixel/"> <script src="/academic-website/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/academic-website/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/academic-website/"> Indroneel Roy </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/academic-website/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/papers/">papers </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/projects/">projects </a> </li> <li class="nav-item active"> <a class="nav-link" href="/academic-website/blog/">blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/repositories/">repositories </a> </li> <li class="nav-item "> <a class="nav-link" href="/academic-website/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="row"> <div class="col-sm-3"> <nav id="toc-sidebar" class="sticky-top toc toc-sidebar" aria-label="Table of contents" data-toc-collapse="expanded" data-toc-collapse-depth=""></nav> </div> <div class="col-sm-9"> <div class="post"> <header class="post-header"> <h1 class="post-title">From 3D World to 2D Pixel: How a Camera Forms an Image</h1> <p class="post-meta"> Created on December 03, 2026 </p> <p class="post-tags"> <a href="/academic-website/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a>   ·   <a href="/academic-website/blog/tag/computer-vision"> <i class="fa-solid fa-hashtag fa-sm"></i> computer-vision</a>   <a href="/academic-website/blog/tag/math"> <i class="fa-solid fa-hashtag fa-sm"></i> math</a>   ·   <a href="/academic-website/blog/category/how-a-camera-sees"> <i class="fa-solid fa-tag fa-sm"></i> how-a-camera-sees</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <h2 id="a-camera-the-size-of-a-room">A camera the size of a room</h2> <p>More than 2,000 years ago, people noticed something strange. Make a room completely dark, poke a tiny hole in one wall, and a picture of the outside world appears on the opposite wall, upside down. This is the <strong>camera obscura</strong>, Latin for “dark room”, and every camera since works on the same idea.</p> <p>This is <strong>Part 2</strong> of <em>How a Camera Sees</em>, a series on Andreas Geiger’s Computer Vision course at the University of Tübingen. It covers section 2.2 of Lecture 2, <em>Geometric Image Formation</em>. In <a href="/academic-website/blog/2026/points-lines-infinity/">Part 1a</a> and <a href="/academic-website/blog/2026/moving-shapes-homography/">Part 1b</a> we built the tools: homogeneous coordinates and transformation matrices. Here we use them to answer one question: <strong>where does a 3D point land in the image?</strong></p> <h2 id="why-a-small-hole-makes-an-image">Why a small hole makes an image</h2> <p>Light bouncing off an object already carries its colour and brightness. The problem is that every spot on a wall receives light from <em>every</em> part of the scene at once, so it all mixes into plain brightness.</p> <p>A tiny hole fixes this. Light travels in <strong>straight lines</strong>, and through one tiny hole there is only <strong>one straight path</strong> from each point of the scene to the wall. So each spot on the wall receives light from just one spot of the scene, and the light is sorted into a picture. Because the rays cross at the hole, the picture is <strong>upside down</strong>: light from the top of a tree lands at the bottom of the wall.</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/pinhole-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/pinhole-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/pinhole-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/pinhole.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="eager" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">Rays cross at the pinhole, so the real image is upside down. The math uses a virtual image plane in front of the pinhole, where the image is upright.</figcaption> </figure> <p>In the math, the hole becomes the <strong>camera centre</strong>, the wall becomes the <strong>image plane</strong>, and the distance between them is the <strong>focal length</strong> \(f\). To avoid the upside-down image, the math places a <em>virtual</em> image plane at the same distance in front of the camera centre. It gives the same picture, just the right way up.</p> <h2 id="two-projection-models">Two projection models</h2> <p>A <strong>projection model</strong> is the rule for how 3D points land on the image. The lecture covers two.</p> <p><strong>Orthographic projection.</strong> All rays travel <strong>parallel</strong> to each other, straight onto the image plane. An object looks the same size no matter how far away it is. You simply drop the \(z\) coordinate:</p> \[\mathbf{x}_s = \begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 0 &amp; 1 &amp; 0 \end{bmatrix} \mathbf{x}_c \qquad\text{e.g.}\qquad (3, 5, 10) \rightarrow (3, 5)\] <p>Here \(\mathbf{x}_c\) is a point in <strong>camera</strong> coordinates and \(\mathbf{x}_s\) is where it lands on the <strong>screen</strong> (the image). To get pixels instead of metres, multiply by a scale \(s\) in pixels per metre. This is called <em>scaled orthography</em>.</p> <p><strong>Perspective projection.</strong> All rays pass through <strong>one point</strong>, the camera centre, just like the pinhole. Far things look smaller, and parallel lines meet at vanishing points. This is how normal cameras, phones and your own eyes work.</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/projection-models-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/projection-models-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/projection-models-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/projection-models.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">Two objects of the same size at different depths. Orthographic projection keeps them the same size; perspective makes the far one smaller.</figcaption> </figure> <p>The two are ends of one scale. The further away you stand and the more you zoom in, the more nearly parallel the rays become, so perspective slowly turns into orthographic. That is why a photo taken from far away with a strong zoom lens looks “flat”.</p> <p><strong>Which one to use?</strong> Perspective is accurate for real cameras. Orthographic is much simpler, because there is no division, so it is a good approximation for far-away objects. A true orthographic camera exists only for small objects: a <em>telecentric lens</em>, used in factories to measure parts, since their size in the image does not change with distance.</p> <h2 id="perspective-projection-in-math">Perspective projection in math</h2> <p>With the camera centre at the origin and the image plane at distance \(f\), similar triangles give</p> \[x_s = f \, \frac{x_c}{z_c} \qquad\qquad y_s = f \, \frac{y_c}{z_c}\] <p>The <strong>division by \(z_c\)</strong> is what makes far things small: double the distance and the point lands half as far from the centre.</p> <p>Division is not a matrix operation, but homogeneous coordinates fix that, exactly as promised in Part 1a. Write the projection as a matrix and <strong>divide by the last number at the end</strong>:</p> \[\tilde{\mathbf{x}}_s = \begin{bmatrix} f &amp; 0 &amp; 0 &amp; 0 \\ 0 &amp; f &amp; 0 &amp; 0 \\ 0 &amp; 0 &amp; 1 &amp; 0 \end{bmatrix} \bar{\mathbf{x}}_c = \begin{pmatrix} f x_c \\ f y_c \\ z_c \end{pmatrix} \;\rightarrow\; \left( \frac{f x_c}{z_c}, \; \frac{f y_c}{z_c} \right)\] <p>One consequence is important: after projection, <strong>the depth is lost</strong>. The points \((1, 2, 10)\) and \((2, 4, 20)\) land on exactly the same pixel. A single photo cannot tell you how far away things are.</p> <h2 id="moving-the-origin-the-principal-point">Moving the origin: the principal point</h2> <p>The formula above puts pixel \((0, 0)\) at the <strong>centre</strong> of the image, so half the pixels would have negative coordinates. Real images are numbered from the <strong>top-left corner</strong>. The fix is to add a shift \(\mathbf{c} = (c_x, c_y)\), called the <strong>principal point</strong>, which is usually the image centre:</p> \[x_s = f \, \frac{x_c}{z_c} + c_x \qquad\qquad y_s = f \, \frac{y_c}{z_c} + c_y\] <p>For a \(640 \times 480\) image, \(\mathbf{c} = (320, 240)\): the centre moves from \((0, 0)\) to \((320, 240)\), and the left edge from \(-320\) to \(0\).</p> <p>All of the camera’s inner settings go into one matrix, the <strong>calibration matrix</strong> \(\mathbf{K}\):</p> \[\mathbf{K} = \begin{bmatrix} f_x &amp; s &amp; c_x \\ 0 &amp; f_y &amp; c_y \\ 0 &amp; 0 &amp; 1 \end{bmatrix}\] <p>Usually \(f_x = f_y = f\), and the skew \(s\) is 0 for modern cameras.</p> <h2 id="the-full-camera-p--kr--t">The full camera: P = K[R | t]</h2> <p>So far the point was given in <strong>camera</strong> coordinates. In practice, points are known in <strong>world</strong> coordinates (say, “the corner of the room is the origin”), and the camera sits somewhere in that world, facing some direction. A point travels in two steps:</p> <ol> <li> <strong>World → camera</strong> with \([\mathbf{R} \mid \mathbf{t}]\), the <strong>extrinsics</strong> or camera pose. \(\mathbf{R}\) is where the camera faces, \(\mathbf{t}\) is where it stands. This is the Euclidean transformation from Part 1b.</li> <li> <strong>Camera → pixels</strong> with \(\mathbf{K}\), the <strong>intrinsics</strong>: focal length and principal point.</li> </ol> <p>Chained together:</p> \[\tilde{\mathbf{x}}_s = \begin{bmatrix} \mathbf{K} &amp; \mathbf{0} \end{bmatrix} \begin{bmatrix} \mathbf{R} &amp; \mathbf{t} \\ \mathbf{0}^\top &amp; 1 \end{bmatrix} \bar{\mathbf{x}}_w = \mathbf{K} \begin{bmatrix} \mathbf{R} &amp; \mathbf{t} \end{bmatrix} \bar{\mathbf{x}}_w = \mathbf{P} \, \bar{\mathbf{x}}_w\] <p>\(\mathbf{P}\) is the \(3 \times 4\) <strong>projection matrix</strong>: the complete camera in one matrix. You multiply \(\mathbf{K}\) and \([\mathbf{R} \mid \mathbf{t}]\) once, and after that projecting any point is one multiplication and one division.</p> <p>The extrinsics change when you <strong>move or turn</strong> the camera. The intrinsics change only when you <strong>change the lens or zoom</strong>.</p> <p><strong>Example.</strong> A camera at the world origin, facing straight ahead (\(\mathbf{R} = \mathbf{I}\), \(\mathbf{t} = \mathbf{0}\)), with \(f = 100\) and \(\mathbf{c} = (320, 240)\). Project the world point \((1, 2, 10)\):</p> \[\mathbf{P} \bar{\mathbf{x}}_w = \begin{bmatrix} 100 &amp; 0 &amp; 320 &amp; 0 \\ 0 &amp; 100 &amp; 240 &amp; 0 \\ 0 &amp; 0 &amp; 1 &amp; 0 \end{bmatrix} \begin{pmatrix} 1 \\ 2 \\ 10 \\ 1 \end{pmatrix} = \begin{pmatrix} 3300 \\ 2600 \\ 10 \end{pmatrix} \;\rightarrow\; \text{divide by 10} \;\rightarrow\; (330, \, 260)\] <p>The point lands on pixel \((330, 260)\). Move it twice as far away, to \((1, 2, 20)\), and it lands at \((325, 250)\): half as far from the centre.</p> <h2 id="going-backwards-pixel-plus-depth">Going backwards: pixel plus depth</h2> <p>Since depth is lost, can we ever go back from a pixel to a 3D point? Only if we know the depth, for example from a depth sensor. The lecture’s trick is to make \(\mathbf{P}\) square by adding the row \((0, 0, 0, 1)\):</p> \[\tilde{\mathbf{P}} = \begin{bmatrix} \mathbf{K} &amp; \mathbf{0} \\ \mathbf{0}^\top &amp; 1 \end{bmatrix} \begin{bmatrix} \mathbf{R} &amp; \mathbf{t} \\ \mathbf{0}^\top &amp; 1 \end{bmatrix}\] <p>Now the result has four numbers. Divide by the <strong>third</strong> one, and the fourth becomes \(1/z\), the <strong>inverse depth</strong>:</p> \[\tilde{\mathbf{P}} (1, 2, 10, 1)^\top = (3300, 2600, 10, 1)^\top \;\rightarrow\; (330, \, 260, \, 1, \, 0.1)\] <p>Because \(\tilde{\mathbf{P}}\) is square, it can be inverted. Multiply \((330, 260, 1, 0.1)\) by \(\tilde{\mathbf{P}}^{-1}\) and divide by the last number, and you get the original point \((1, 2, 10)\) back.</p> <h2 id="lens-distortion">Lens distortion</h2> <p>The pinhole model says straight lines stay straight. Real lenses bend light slightly, so straight lines come out <strong>curved</strong>, mostly near the edges of the image. The main effect is <strong>radial distortion</strong>, which pushes points towards or away from the image centre:</p> \[r^2 = x^2 + y^2 \qquad\qquad \begin{pmatrix} x' \\ y' \end{pmatrix} = \left( 1 + \kappa_1 r^2 + \kappa_2 r^4 \right) \begin{pmatrix} x \\ y \end{pmatrix}\] <p>Here \(x = x_c / z_c\) and \(y = y_c / z_c\) are the point after the perspective division, \(r\) is its distance from the centre, and \(\kappa_1, \kappa_2\) are numbers that belong to the lens. Near the centre \(r\) is small and nothing moves; near the edges the effect grows. With \(\kappa_1 = -0.2\), the point \((0.1, 0)\) barely moves, while \((0.5, 0)\) is pulled in to \((0.475, 0)\). The lecture adds a smaller <strong>tangential</strong> term for lenses that are slightly tilted, and then applies \(\mathbf{K}\) as before.</p> <figure> <picture> <source class="responsive-img-srcset" srcset="/academic-website/assets/img/how-a-camera-sees/lens-distortion-480.webp 480w,/academic-website/assets/img/how-a-camera-sees/lens-distortion-800.webp 800w,/academic-website/assets/img/how-a-camera-sees/lens-distortion-1400.webp 1400w," type="image/webp" sizes="95vw"></source> <img src="/academic-website/assets/img/how-a-camera-sees/lens-distortion.png" class="img-fluid rounded z-depth-1" width="100%" height="auto" data-zoomable="" loading="lazy" onerror="this.onerror=null; document.querySelectorAll('.responsive-img-srcset').forEach(function (n) { n.remove(); });"> </picture> <figcaption class="caption">A straight grid seen through three lenses. A negative κ₁ gives barrel distortion, a positive κ₁ gives pincushion distortion.</figcaption> </figure> <ul> <li> <strong>Barrel distortion</strong> (\(\kappa_1 &lt; 0\)): the image bulges outwards, typical of wide-angle and action cameras.</li> <li> <strong>Pincushion distortion</strong> (\(\kappa_1 &gt; 0\)): the corners stretch outwards, typical of zoom lenses.</li> </ul> <p>Once you know the \(\kappa\) values, you can <strong>undistort</strong> the image and use the simple pinhole model again. You find them by <strong>calibration</strong>: photograph a checkerboard, whose lines you know are perfectly straight, and measure how curved they look. Very wide fisheye lenses bend too much for this formula and need their own model.</p> <h2 id="key-ideas">Key ideas</h2> <ol> <li> <strong>A pinhole sorts light.</strong> Straight-line rays through one point turn a scene into an image, upside down on the real plane and upright on the virtual one.</li> <li> <strong>Perspective divides by depth.</strong> \(x_s = f x_c / z_c\), so far things look smaller and depth is lost. Orthographic is the simple, no-division approximation for far-away scenes.</li> <li> <strong>One matrix is the whole camera.</strong> \(\mathbf{P} = \mathbf{K}[\mathbf{R} \mid \mathbf{t}]\): extrinsics place the point relative to the camera, intrinsics turn it into pixels.</li> <li> <strong>Pixel plus depth gives 3D.</strong> The square \(4 \times 4\) version of \(\mathbf{P}\) keeps the inverse depth and can be inverted.</li> <li> <strong>Real lenses bend lines.</strong> Radial distortion is modelled with \(\kappa_1, \kappa_2\) and removed after calibration.</li> </ol> <h2 id="whats-next">What’s next</h2> <p>Part 3 is about light instead of geometry: how surfaces reflect light, why cameras need lenses, and what aperture and depth of field do.</p> <h2 id="credits-and-further-reading">Credits and further reading</h2> <p>This post follows section 2.2 of Lecture 2, <em>Image Formation</em>, in Prof. Andreas Geiger’s Computer Vision course at the University of Tübingen. The diagrams are my own.</p> <ul> <li> <a href="https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/lehrstuehle/autonomous-vision/lectures/computer-vision/" rel="external nofollow noopener" target="_blank">Computer Vision course page, with slides and lecture notes</a> (University of Tübingen)</li> <li> <a href="http://szeliski.org/Book/" rel="external nofollow noopener" target="_blank">Richard Szeliski, Computer Vision: Algorithms and Applications</a>, chapter 2.1 on projections and lens distortion</li> <li> <a href="https://www.robots.ox.ac.uk/~vgg/hzbook/" rel="external nofollow noopener" target="_blank">Hartley and Zisserman, Multiple View Geometry in Computer Vision</a>, chapter 6 on camera models</li> </ul> </div> </article> </div> </div> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Indroneel Roy. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/academic-website/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/academic-website/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/academic-website/assets/al_math/js/mathjax-setup.js"></script> <script src="/academic-website/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script defer src="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.min.js" integrity="sha256-lo/r+jQ81wWrxdIiiiEEd538z4+dTJTt+leOuAS7GCw=" crossorigin="anonymous"></script> <script src="/academic-website/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/academic-website/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/academic-website/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/academic-website/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/academic-website/assets/al_img_tools/js/zoom.js"></script> <script defer src="/academic-website/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/academic-website/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/academic-website/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/academic-website/";
+    },
+  },{id: "nav-papers",
+          title: "papers",
+          description: "Manuscripts in reversed chronological order.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/papers/";
+          },
+        },{id: "nav-projects",
+          title: "projects",
+          description: "Research, 3D vision, applied, and from-scratch implementation projects.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/projects/";
+          },
+        },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/blog/";
+          },
+        },{id: "nav-repositories",
+          title: "repositories",
+          description: "Selected code repositories on GitHub.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/repositories/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "Download the full CV as a PDF with the button on the right.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/academic-website/cv/";
+          },
+        },{id: "post-from-3d-world-to-2d-pixel-how-a-camera-forms-an-image",
+        
+          title: "From 3D World to 2D Pixel: How a Camera Forms an Image",
+        
+        description: "The pinhole camera, perspective and orthographic projection, the camera matrix P = K[R|t] and lens distortion. Part 2 of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/from-3d-world-to-2d-pixel/";
+          
+        },
+      },{id: "post-moving-shapes-transformations-and-homography-in-computer-vision",
+        
+          title: "Moving Shapes: Transformations and Homography in Computer Vision",
+        
+        description: "Translation, rotation, affine maps and the homography, the one matrix behind panoramas and scanner apps. Part 1b of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/moving-shapes-homography/";
+          
+        },
+      },{id: "post-points-lines-and-infinity-the-math-language-of-computer-vision",
+        
+          title: "Points, Lines and Infinity: The Math Language of Computer Vision",
+        
+        description: "Homogeneous coordinates explained simply, from parallel lines that meet to points at infinity. Part 1a of How a Camera Sees.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/academic-website/blog/2026/points-lines-infinity/";
+          
+        },
+      },{id: "post-how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-2-the-transformer",
+        
+          title: 'How Attention Mechanisms Are Revolutionizing Medical Image Segmentation — Part 2: The Transformer…... <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-2-the-transformer-0f6aaac53211?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-1-classical",
+        
+          title: 'How Attention Mechanisms Are Revolutionizing Medical Image Segmentation — Part 1: Classical… <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/how-attention-mechanisms-are-revolutionizing-medical-image-segmentation-part-1-classical-fe8b165131a0?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-deep-learning-for-image-processing-a-comprehensive-survey",
+        
+          title: 'Deep Learning for Image Processing: A Comprehensive Survey <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/deep-learning-for-image-processing-a-comprehensive-survey-9f035a3a4740?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "post-cnn-architecture-deep-dive",
+        
+          title: 'CNN Architecture Deep Dive <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@indroneelroy83/cnn-architecture-deep-dive-4ed57a7efb7d?source=rss-6e50006bc8d3------2", "_blank");
+          
+        },
+      },{id: "news-graduated-with-a-b-sc-in-electrical-and-electronic-engineering-from-sust",
+          title: 'Graduated with a B.Sc. in Electrical and Electronic Engineering from SUST.',
+          description: "",
+          section: "News",},{id: "projects-from-a-single-camera-to-3d-point-clouds",
+          title: 'From a single camera to 3D point clouds',
+          description: "An end-to-end 3D vision pipeline: camera calibration, monocular depth estimation and point-cloud reconstruction with Open3D.",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/10_open3d/";
+            },},{id: "projects-edgemambaformer",
+          title: 'EdgeMambaFormer',
+          description: "Edge-guided cross-scale Mamba Transformer for colonoscopy polyp segmentation",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/1_edgemambaformer/";
+            },},{id: "projects-mshfnet",
+          title: 'MSHFNet',
+          description: "Multi-scale hybrid fusion network for multi-organ abdominal CT segmentation",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/2_mshfnet/";
+            },},{id: "projects-diffusion-models-in-semi-supervised-segmentation",
+          title: 'Diffusion models in semi-supervised segmentation',
+          description: "In progress — DDPM pretext tasks for segmentation under limited labels",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/3_diffusion_semisupervised/";
+            },},{id: "projects-polyformer",
+          title: 'PolyFormer',
+          description: "Hybrid CNN–Transformer for polyp segmentation (HybridCNN-Polyp-Segmentation)",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/4_polyformer/";
+            },},{id: "projects-cassava-leaf-disease-classification",
+          title: 'Cassava leaf disease classification',
+          description: "Vision Transformer (ViT-B/16) for cassava leaf disease classification",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/5_cassava/";
+            },},{id: "projects-wheat-head-detection",
+          title: 'Wheat head detection',
+          description: "YOLOv11-M wheat head detection",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/6_wheat/";
+            },},{id: "projects-agentflow",
+          title: 'Agentflow',
+          description: "Multi-tool conversational AI with LangGraph, LangChain, and Llama-3.3-70B via Groq",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/7_agentflow/";
+            },},{id: "projects-deep-learning-from-scratch",
+          title: 'Deep learning from scratch',
+          description: "CNNs, Transformers, diffusion models, and segmentation models implemented from scratch",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/8_from_scratch/";
+            },},{id: "projects-3d-reconstruction",
+          title: '3D Reconstruction',
+          description: "Exploring dense 3D reconstruction from images. Work in progress — code and results coming soon.",
+          section: "Projects",handler: () => {
+              window.location.href = "/academic-website/projects/9_3d_reconstruction/";
+            },},{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%69%6E%64%72%6F%6E%65%65%6C%31%30%30%30@%67%6D%61%69%6C.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-github',
+        title: 'GitHub',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://github.com/Indroneel-roy", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/indroneel68", "_blank");
+        },
+      },{
+        id: 'social-medium',
+        title: 'Medium',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://medium.com/@indroneelroy83", "_blank");
+        },
+      },{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/academic-website/assets/pdf/CV.pdf", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/academic-website/feed.xml", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/academic-website/assets/al_search/js/shortcut-key.js"></script> </body> </html>
