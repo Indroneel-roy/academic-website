@@ -196,7 +196,7 @@ A homography works whenever the thing you photograph is **flat** (a page, a wall
 
 ## What's next
 
-Part 2 moves from shapes to cameras: how a pinhole forms an image, perspective versus orthographic projection, and the matrix $$\mathbf{P} = \mathbf{K}[\mathbf{R} \mid \mathbf{t}]$$ that turns any 3D point into a pixel.
+[Part 2]({% post_url 2026-12-03-from-3d-world-to-2d-pixel %}) moves from shapes to cameras: how a pinhole forms an image, perspective versus orthographic projection, and the matrix $$\mathbf{P} = \mathbf{K}[\mathbf{R} \mid \mathbf{t}]$$ that turns any 3D point into a pixel.
 
 ## Credits and further reading
 
