@@ -181,6 +181,7 @@ external_sources:
 # External posts to hide (matched on the URL, ignoring any ?query); see _plugins/external_posts_exclude.rb
 external_posts_exclude:
   - https://medium.com/@indroneelroy83/computer-vision-machine-learning-enthusiast-3a1498e0f31c
+  - https://medium.com/@indroneelroy83/points-lines-and-infinity-the-math-language-of-computer-vision-9793222fdfca
 
 # -----------------------------------------------------------------------------
 # Newsletter
